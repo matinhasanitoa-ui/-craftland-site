@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    
+    <!-- ===== کد تأیید گوگل ===== -->
+    <meta name="google-site-verification" content="WJr4j4w3lLJ53XYdi8Y3ClFthqlN4KFWitpkX6w0fdw" />
+    
+    <title>کرفت‌لند | آموزش ماینکرافت</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Reset & Base ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6c2bd9;
+            --primary-dark: #4a1a8a;
+            --primary-light: #8b5cf6;
+            --accent: #f59e0b;
+            --dark: #0a0a0f;
+            --dark-card: #14141e;
+            --dark-card-hover: #1e1e2e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b8;
+            --border-color: #2a2a3e;
+            --shadow: 0 8px 32px rgba(0,0,0,0.4);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* ===== Header ===== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            transition: var(--transition);
+            background: transparent;
+        }
+
+        .header.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 0;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--accent);
+            font-size: 2rem;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-menu a {
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        .nav-menu a:hover {
+            color: white;
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+        }
+
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-toggle {
+            display: none;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* ===== Hero Section ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(135deg, var(--dark) 0%, #1a0a2e 50%, var(--dark) 100%);
+            padding-top: 80px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(108, 43, 217, 0.15), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.08), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(108, 43, 217, 0.2);
+            border: 1px solid var(--primary);
+            color: var(--primary-light);
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 4.2rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent), #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            max-width: 550px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(108, 43, 217, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(108, 43, 217, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ===== Section Titles ===== */
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .section-title h2 span {
+            background: linear-gradient(135deg, var(--accent), #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-title p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== Tutorial Section ===== */
+        .tutorial {
+            padding: 80px 0;
+            background: var(--dark);
+        }
+
+        .tutorial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .tutorial-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: var(--transition);
+        }
+
+        .tutorial-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .tutorial-card .step {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 2px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .tutorial-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .tutorial-card ul {
+            list-style: disc;
+            padding-right: 20px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .tutorial-card ul li {
+            margin-bottom: 6px;
+        }
+
+        /* ===== Mods Section ===== */
+        .mods {
+            padding: 80px 0;
+            background: var(--dark-card);
+        }
+
+        .mods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .mod-tag {
+            display: inline-block;
+            background: var(--dark);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .mod-tag:hover {
+            border-color: var(--primary);
+            color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(108, 43, 217, 0.2);
+        }
+
+        /* ===== Categories ===== */
+        .mod-category {
+            margin-bottom: 30px;
+        }
+
+        .mod-category h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            background: var(--dark-card);
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .footer-col h4 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: white;
+        }
+
+        .footer-col p,
+        .footer-col a {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .footer-col a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 3rem; }
+            .section-title h2 { font-size: 2.2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-toggle { display: block; }
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: var(--dark-card);
+                flex-direction: column;
+                padding: 80px 30px 30px;
+                transition: var(--transition);
+                border-left: 1px solid var(--border-color);
+                gap: 20px;
+                align-items: flex-start;
+            }
+            .nav-menu.active {
+                right: 0;
+            }
+            .hero { padding-top: 100px; text-align: center; }
+            .hero p { margin: 0 auto 30px; }
+            .hero-buttons { justify-content: center; }
+            .hero h1 { font-size: 2.5rem; }
+            .section-title h2 { font-size: 1.8rem; }
+            .mods-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 0 16px; }
+            .hero h1 { font-size: 2rem; }
+            .btn-primary, .btn-secondary { padding: 14px 28px; font-size: 0.9rem; }
+            .mods-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+            .mod-tag { padding: 8px 14px; font-size: 0.75rem; }
+        }
+
+        /* ===== Overlay for mobile ===== */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+        }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Overlay ===== -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ===== Header ===== -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                Craft<span>Land</span>
+            </div>
+            <nav class="nav-menu" id="navMenu">
+                <a href="#home">خانه</a>
+                <a href="#tutorial">آموزش</a>
+                <a href="#mods">مودها</a>
+            </nav>
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-graduation-cap"></i> مرجع آموزش ماینکرافت
+                </div>
+                <h1>ماینکرافت رو <br><span>حرفه‌ای یاد بگیر</span></h1>
+                <p>از مبتدی تا حرفه‌ای، همه چیز درباره ماینکرافت رو اینجا یاد بگیر. آموزش‌های گام‌به‌گام، معرفی مودها و ترفندهای پیشرفته.</p>
+                <div class="hero-buttons">
+                    <a href="#tutorial" class="btn-primary">
+                        <i class="fas fa-play"></i> شروع آموزش
+                    </a>
+                    <a href="#mods" class="btn-secondary">
+                        <i class="fas fa-puzzle-piece"></i> مشاهده مودها
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Tutorial Section ===== -->
+    <section class="tutorial" id="tutorial">
+        <div class="container">
+            <div class="section-title">
+                <h2>آموزش گام‌به‌گام <span>ماینکرافت</span></h2>
+                <p>از صفر تا صد ماینکرافت رو با این آموزش‌های ساده و کاربردی یاد بگیر.</p>
+            </div>
+            <div class="tutorial-grid">
+                <div class="tutorial-card">
+                    <span class="step">مرحله ۱</span>
+                    <h4>شروع سریع</h4>
+                    <ul>
+                        <li>اولین درخت رو بزن و حداقل ۱۰ چوب جمع کن</li>
+                        <li>با ۴ تخته، میز کار بساز</li>
+                        <li>کلنگ چوبی، تبر و بیل بساز</li>
+                        <li>یک پناهگاه ساده برای شب بساز</li>
+                    </ul>
+                </div>
+                <div class="tutorial-card">
+                    <span class="step">مرحله ۲</span>
+                    <h4>معدن‌روی هوشمند</h4>
+                    <ul>
+                        <li>با کلنگ چوبی سنگ استخراج کن</li>
+                        <li>۸ سنگ رو بچین تا کوره بسازی</li>
+                        <li>سنگ آهن رو ذوب کن و کلنگ آهنی بساز</li>
+                        <li>بهترین روش‌های معدن‌روی رو یاد بگیر</li>
+                    </ul>
+                </div>
+                <div class="tutorial-card">
+                    <span class="step">مرحله ۳</span>
+                    <h4>الماس و ندر</h4>
+                    <ul>
+                        <li>در عمق ۱۲ تا ۱۴ با کلنگ آهنی الماس پیدا کن</li>
+                        <li>کلنگ الماس بساز</li>
+                        <li>با ۱۴ سنگ ابسیدین پورتال ندر بساز</li>
+                        <li>راهنمای کامل ندر</li>
+                    </ul>
+                </div>
+                <div class="tutorial-card">
+                    <span class="step">مرحله ۴</span>
+                    <h4>بقا و اسباب‌بازی</h4>
+                    <ul>
+                        <li>زمین رو بیل بزن و گندم بکار</li>
+                        <li>گاو و گوسفند رو جفت‌گیری کن</li>
+                        <li>با ۳ پشم و ۳ تخته تخت بساز</li>
+                        <li>ساخت مزرعه و اتوماسیون</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Mods Section ===== -->
+    <section class="mods" id="mods">
+        <div class="container">
+            <div class="section-title">
+                <h2>۳۰+ مود محبوب <span>ماینکرافت</span></h2>
+                <p>همه مودهایی که می‌تونی نصب کنی و تجربه بازی رو تغییر بدی.</p>
+            </div>
+            
+            <div class="mod-category">
+                <h3><i class="fas fa-cubes"></i> مودهای فنی</h3>
+                <div class="mods-grid">
+                    <span class="mod-tag">JEI</span>
+                    <span class="mod-tag">NEI</span>
+                    <span class="mod-tag">The One Probe</span>
+                    <span class="mod-tag">WAILA</span>
+                    <span class="mod-tag">HWYLA</span>
+                    <span class="mod-tag">RFTools</span>
+                    <span class="mod-tag">BuildCraft</span>
+                    <span class="mod-tag">IndustrialCraft</span>
+                    <span class="mod-tag">Mekanism</span>
+                    <span class="mod-tag">Applied Energistics 2</span>
+                    <span class="mod-tag">Thermal Expansion</span>
+                    <span class="mod-tag">Tinkers' Construct</span>
+                    <span class="mod-tag">Ender IO</span>
+                    <span class="mod-tag">Immersive Engineering</span>
+                </div>
+            </div>
+
+            <div class="mod-category">
+                <h3><i class="fas fa-magic"></i> مودهای جادویی</h3>
+                <div class="mods-grid">
+                    <span class="mod-tag">Thaumcraft</span>
+                    <span class="mod-tag">Botania</span>
+                    <span class="mod-tag">Blood Magic</span>
+                    <span class="mod-tag">Astral Sorcery</span>
+                    <span class="mod-tag">Electroblob's Wizardry</span>
+                </div>
+            </div>
+
+            <div class="mod-category">
+                <h3><i class="fas fa-dungeon"></i> مودهای اکتشاف</h3>
+                <div class="mods-grid">
+                    <span class="mod-tag">Twilight Forest</span>
+                    <span class="mod-tag">Atum 2</span>
+                    <span class="mod-tag">Aether</span>
+                    <span class="mod-tag">Biomes O' Plenty</span>
+                    <span class="mod-tag">Oh The Biomes</span>
+                    <span class="mod-tag">The Undergarden</span>
+                    <span class="mod-tag">Erebus</span>
+                    <span class="mod-tag">Galacticraft</span>
+                </div>
+            </div>
+
+            <div class="mod-category">
+                <h3><i class="fas fa-utensils"></i> مودهای کشاورزی و غذا</h3>
+                <div class="mods-grid">
+                    <span class="mod-tag">Pam's HarvestCraft</span>
+                    <span class="mod-tag">Agricraft</span>
+                    <span class="mod-tag">Cooking for Blockheads</span>
+                    <span class="mod-tag">Farmer's Delight</span>
+                    <span class="mod-tag">Food Expansion</span>
+                </div>
+            </div>
+
+            <div class="mod-category">
+                <h3><i class="fas fa-robot"></i> مودهای اتوماسیون</h3>
+                <div class="mods-grid">
+                    <span class="mod-tag">Refined Storage</span>
+                    <span class="mod-tag">AE2 Stuff</span>
+                    <span class="mod-tag">Compact Machines</span>
+                    <span class="mod-tag">XNet</span>
+                    <span class="mod-tag">Iron Chests</span>
+                    <span class="mod-tag">Chisel</span>
+                    <span class="mod-tag">Quark</span>
+                    <span class="mod-tag">Extra Utilities</span>
+                    <span class="mod-tag">Cyclic</span>
+                </div>
+            </div>
+
+            <p style="text-align: center; margin-top: 20px; color: var(--text-secondary); font-size: 0.9rem;">
+                <i class="fas fa-check-circle" style="color: var(--accent);"></i> بیش از ۳۰ مود محبوب و پرکاربرد در لیست بالا
+            </p>
+        </div>
+    </section>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4><i class="fas fa-cube" style="color: var(--accent);"></i> CraftLand</h4>
+                    <p>مرجع کامل آموزش ماینکرافت به زبان فارسی. از مبتدی تا حرفه‌ای، همه چیز رو اینجا یاد بگیر.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>دسترسی سریع</h4>
+                    <a href="#home">خانه</a>
+                    <a href="#tutorial">آموزش</a>
+                    <a href="#mods">مودها</a>
+                </div>
+                <div class="footer-col">
+                    <h4>دسته‌بندی مودها</h4>
+                    <a href="#mods">مودهای فنی</a>
+                    <a href="#mods">مودهای جادویی</a>
+                    <a href="#mods">مودهای اکتشاف</a>
+                    <a href="#mods">مودهای اتوماسیون</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© ۲۰۲۶ CraftLand. تمامی حقوق محفوظ است.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+        (function() {
+            // ===== Mobile Menu =====
+            const mobileToggle = document.getElementById('mobileToggle');
+            const navMenu = document.getElementById('navMenu');
+            const overlay = document.getElementById('overlay');
+
+            function toggleMenu() {
+                navMenu.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+            }
+
+            mobileToggle.addEventListener('click', toggleMenu);
+            overlay.addEventListener('click', toggleMenu);
+
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (navMenu.classList.contains('active')) toggleMenu();
+                });
+            });
+
+            // ===== Header Scroll Effect =====
+            const header = document.getElementById('header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
