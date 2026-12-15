@@ -448,7 +448,7 @@ public class MainActivity extends Activity {
             .setTitle("دیدگاه جدید")
             .setView(input)
             .setNegativeButton("لغو", null)
-            .setPositiveButton("ارسال", (dialog, which) -> {
+            .setPositiveButton("ارسال", new android.content.DialogInterface.OnClickListener() {\n                @Override public void onClick(android.content.DialogInterface dialog, int which) {
                 final String body = input.getText().toString().trim();
                 if (body.length() == 0) {
                     alert("متن دیدگاه خالی است.");
