@@ -37,7 +37,6 @@ public class MainActivity extends Activity {
     private EditText emailField, passwordField, nameField, userField, postField;
     private boolean savedMode = false;
     private String currentUserId = "";
-    private boolean savedMode = false;
 
     @Override
     public void onCreate(Bundle state) {
@@ -149,6 +148,9 @@ public class MainActivity extends Activity {
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(15000);
         connection.setRequestProperty("Accept", "application/json");
+        if (secured && token.length() > 0) {
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+        }
         if (data != null) {
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
@@ -159,9 +161,6 @@ public class MainActivity extends Activity {
             output.close();
         } else {
             connection.setRequestMethod("GET");
-        }
-        if (secured && token.length() > 0) {
-            connection.setRequestProperty("Authorization", "Bearer " + token);
         }
 
         int status = connection.getResponseCode();
@@ -332,6 +331,12 @@ public class MainActivity extends Activity {
         });
         button("ویرایش پروفایل", new Runnable() {
             @Override public void run() { editProfile(); }
+        });
+        button("⌕ جست‌وجوی کاربران", new Runnable() {
+            @Override public void run() { searchUsersDialog(); }
+        });
+        button("🔔 اعلان‌ها", new Runnable() {
+            @Override public void run() { showNotifications(); }
         });
 
         postField = field("چه چیزی دوست داری بگویی؟", false);
@@ -531,9 +536,105 @@ public class MainActivity extends Activity {
         }
     }
 
-    private String currentUserId = "";
 
-    private String getCurrentUserId() { return currentUserId; }
+    private void searchUsersDialog() {
+        final EditText query = new EditText(this);
+        query.setSingleLine(true);
+        query.setHint("نام یا نام کاربری را وارد کن");
+        new AlertDialog.Builder(this)
+            .setTitle("جست‌وجوی کاربران")
+            .setView(query)
+            .setNegativeButton("لغو", null)
+            .setPositiveButton("جست‌وجو", new android.content.DialogInterface.OnClickListener() {
+                @Override public void onClick(android.content.DialogInterface dialog, int which) {
+                    final String q = query.getText().toString().trim();
+                    if (q.length() < 2) {
+                        alert("برای جست‌وجو حداقل ۲ نویسه وارد کن.");
+                        return;
+                    }
+                    runRequest(new Work() {
+                        @Override public void run() throws Exception {
+                            final JSONObject result = request("/api/users?q=" + java.net.URLEncoder.encode(q, "UTF-8"), null, true);
+                            runOnUiThread(new Runnable() {
+                                @Override public void run() { showUserResults(result.optJSONArray("users")); }
+                            });
+                        }
+                    }, new Done() { @Override public void run() { } });
+                }
+            }).show();
+    }
+
+    private void showUserResults(JSONArray users) {
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(18, 8, 18, 8);
+        if (users == null || users.length() == 0) {
+            box.addView(makeText("کاربری پیدا نشد.", 14, MUTED));
+        } else {
+            for (int i = 0; i < users.length(); i++) {
+                final JSONObject user = users.optJSONObject(i);
+                if (user == null) continue;
+                final String uid = user.optString("id", "");
+                TextView row = makeText(user.optString("name", "کاربر") + "  @" +
+                    user.optString("username", "") + "\\n" + user.optString("bio", ""), 14, Color.WHITE);
+                row.setPadding(8, 12, 8, 12);
+                box.addView(row);
+                if (!uid.equals(currentUserId)) {
+                    TextView follow = makeText("＋ دنبال‌کردن / لغو دنبال‌کردن", 13, CYAN);
+                    follow.setPadding(8, 4, 8, 12);
+                    box.addView(follow);
+                    follow.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            runRequest(new Work() {
+                                @Override public void run() throws Exception {
+                                    JSONObject data = new JSONObject();
+                                    data.put("user_id", uid);
+                                    request("/api/follow", data, true);
+                                }
+                            }, new Done() { @Override public void run() { alert("وضعیت دنبال‌کردن به‌روزرسانی شد."); } });
+                        }
+                    });
+                }
+            }
+        }
+        new AlertDialog.Builder(this).setTitle("نتایج جست‌وجو").setView(box)
+            .setPositiveButton("بستن", null).show();
+    }
+
+    private void showNotifications() {
+        final JSONArray[] items = new JSONArray[] { new JSONArray() };
+        runRequest(new Work() {
+            @Override public void run() throws Exception {
+                JSONObject result = request("/api/notifications", null, true);
+                items[0] = result.optJSONArray("notifications");
+                request("/api/notifications/read", new JSONObject(), true);
+            }
+        }, new Done() {
+            @Override public void run() {
+                StringBuilder text = new StringBuilder();
+                JSONArray list = items[0];
+                if (list == null || list.length() == 0) {
+                    text.append("فعلاً اعلان تازه‌ای نداری.");
+                } else {
+                    for (int i = 0; i < list.length(); i++) {
+                        JSONObject item = list.optJSONObject(i);
+                        if (item == null) continue;
+                        String actor = item.optString("actor_name", "کاربر");
+                        String kind = item.optString("kind", "");
+                        String message = "یک فعالیت تازه";
+                        if ("like".equals(kind)) message = "نوشته‌ات را پسندید.";
+                        else if ("comment".equals(kind)) message = "برای نوشته‌ات دیدگاه گذاشت.";
+                        else if ("follow".equals(kind)) message = "دنبالت کرد.";
+                        text.append("• ").append(actor).append(" ").append(message).append("\\n");
+                    }
+                }
+                TextView view = makeText(text.toString(), 14, Color.WHITE);
+                view.setPadding(18, 14, 18, 14);
+                new AlertDialog.Builder(MainActivity.this).setTitle("اعلان‌ها")
+                    .setView(view).setPositiveButton("باشه", null).show();
+            }
+        });
+    }
 
     private void editProfile() {
         runRequest(new Work() {
