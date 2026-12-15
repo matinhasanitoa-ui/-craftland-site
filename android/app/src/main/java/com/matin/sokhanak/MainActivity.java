@@ -575,35 +575,74 @@ public class MainActivity extends Activity {
     }
 
     private void commentDialog(final String postId) {
-        final EditText input = new EditText(this);
-        input.setHint("دیدگاهت را بنویس…");
-        new AlertDialog.Builder(this)
-            .setTitle("دیدگاه جدید")
-            .setView(input)
-            .setNegativeButton("لغو", null)
-            .setPositiveButton("ارسال", new android.content.DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(android.content.DialogInterface dialog, int which) {
-                    final String body = input.getText().toString().trim();
-                    if (body.length() == 0) {
-                        alert("متن دیدگاه خالی است.");
-                        return;
-                    }
-                    runRequest(new Work() {
-                        @Override
-                        public void run() throws Exception {
-                            JSONObject data = new JSONObject();
-                            data.put("post_id", postId);
-                            data.put("body", body);
-                            request("/api/comments", data, true);
+        final JSONArray[] loadedComments = new JSONArray[] { new JSONArray() };
+        runRequest(new Work() {
+            @Override
+            public void run() throws Exception {
+                JSONObject result = request("/api/comments?post_id=" + postId, null, true);
+                loadedComments[0] = result.optJSONArray("comments");
+            }
+        }, new Done() {
+            @Override
+            public void run() {
+                LinearLayout box = new LinearLayout(MainActivity.this);
+                box.setOrientation(LinearLayout.VERTICAL);
+                box.setPadding(20, 8, 20, 4);
+
+                TextView list = makeText("", 14, Color.WHITE);
+                list.setGravity(Gravity.RIGHT);
+                StringBuilder lines = new StringBuilder();
+                JSONArray comments = loadedComments[0];
+                if (comments == null || comments.length() == 0) {
+                    lines.append("هنوز دیدگاهی ثبت نشده است.");
+                } else {
+                    for (int i = 0; i < comments.length(); i++) {
+                        JSONObject item = comments.optJSONObject(i);
+                        if (item != null) {
+                            lines.append(item.optString("name", "کاربر"))
+                                 .append("  @").append(item.optString("username", ""))
+                                 .append("\n")
+                                 .append(item.optString("body", ""))
+                                 .append("\n\n");
                         }
-                    }, new Done() {
-                        @Override
-                        public void run() { loadFeed(); }
-                    });
+                    }
                 }
-            })
-            .show();
+                list.setText(lines.toString());
+                box.addView(list);
+
+                final EditText input = new EditText(MainActivity.this);
+                input.setHint("دیدگاهت را بنویس…");
+                box.addView(input);
+
+                new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("دیدگاه‌ها")
+                    .setView(box)
+                    .setNegativeButton("بستن", null)
+                    .setPositiveButton("ارسال", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            final String body = input.getText().toString().trim();
+                            if (body.length() == 0) {
+                                alert("متن دیدگاه خالی است.");
+                                return;
+                            }
+                            runRequest(new Work() {
+                                @Override
+                                public void run() throws Exception {
+                                    JSONObject data = new JSONObject();
+                                    data.put("post_id", postId);
+                                    data.put("body", body);
+                                    request("/api/comments", data, true);
+                                }
+                            }, new Done() {
+                                @Override
+                                public void run() { loadFeed(); }
+                            });
+                        }
+                    })
+                    .show();
+            }
+        });
     }
 
     @Override
