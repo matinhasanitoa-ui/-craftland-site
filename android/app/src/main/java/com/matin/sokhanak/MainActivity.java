@@ -478,38 +478,6 @@ public class MainActivity extends Activity {
                 }
             });
 
-            if (!post.optString("user_id").equals(getCurrentUserId())) {
-                TextView follow = makeText(post.optBoolean("following") ? "دنبال می‌کنی · لغو دنبال‌کردن" : "＋ دنبال‌کردن نویسنده", 13, CYAN);
-                follow.setPadding(0, 9, 0, 2);
-                card.addView(follow);
-                follow.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        runRequest(new Work() {
-                            @Override public void run() throws Exception {
-                                JSONObject data = new JSONObject();
-                                data.put("user_id", post.optString("user_id"));
-                                request("/api/follow", data, true);
-                            }
-                        }, new Done() { @Override public void run() { loadFeed(); } });
-                    }
-                });
-            }
-
-            TextView bookmark = makeText(post.optBoolean("bookmarked_by_me") ? "★  حذف از ذخیره‌ها" : "☆  ذخیره نوشته", 14, CYAN);
-            bookmark.setPadding(0, 9, 0, 2);
-            card.addView(bookmark);
-            bookmark.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    runRequest(new Work() {
-                        @Override public void run() throws Exception {
-                            JSONObject data = new JSONObject();
-                            data.put("post_id", post.optString("id"));
-                            request("/api/bookmark", data, true);
-                        }
-                    }, new Done() { @Override public void run() { loadFeed(); } });
-                }
-            });
-
             if (currentUserId.length() > 0 && !post.optString("user_id").equals(currentUserId)) {
                 TextView follow = makeText(post.optBoolean("following") ? "دنبال می‌کنی · لغو دنبال‌کردن" : "＋ دنبال‌کردن نویسنده", 13, CYAN);
                 follow.setPadding(0, 9, 0, 2);
