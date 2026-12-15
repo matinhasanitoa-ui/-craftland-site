@@ -448,22 +448,27 @@ public class MainActivity extends Activity {
             .setTitle("دیدگاه جدید")
             .setView(input)
             .setNegativeButton("لغو", null)
-            .setPositiveButton("ارسال", new android.content.DialogInterface.OnClickListener() {\n                @Override public void onClick(android.content.DialogInterface dialog, int which) {
-                final String body = input.getText().toString().trim();
-                if (body.length() == 0) {
-                    alert("متن دیدگاه خالی است.");
-                    return;
-                }
-                runRequest(new Work() {
-                    @Override public void run() throws Exception {
-                        JSONObject data = new JSONObject();
-                        data.put("post_id", postId);
-                        data.put("body", body);
-                        request("/api/comments", data, true);
+            .setPositiveButton("ارسال", new android.content.DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(android.content.DialogInterface dialog, int which) {
+                    final String body = input.getText().toString().trim();
+                    if (body.length() == 0) {
+                        alert("متن دیدگاه خالی است.");
+                        return;
                     }
-                }, new Done() {
-                    @Override public void run() { loadFeed(); }
-                });
+                    runRequest(new Work() {
+                        @Override
+                        public void run() throws Exception {
+                            JSONObject data = new JSONObject();
+                            data.put("post_id", postId);
+                            data.put("body", body);
+                            request("/api/comments", data, true);
+                        }
+                    }, new Done() {
+                        @Override
+                        public void run() { loadFeed(); }
+                    });
+                }
             })
             .show();
     }
