@@ -442,7 +442,7 @@ public class MainActivity extends Activity {
         bar.setBackgroundColor(Color.WHITE);
         pad(bar, 7, 5, 7, 5);
         String[] labels = new String[] {"خانه", "جست‌وجو", "انتشار", "اعلان", "پروفایل"};
-        int[] icons = new int[] {R.drawable.ic_home, R.drawable.ic_search, R.drawable.ic_photo_camera, R.drawable.ic_notifications, R.drawable.ic_launcher_round};
+        int[] icons = new int[] {R.drawable.ic_home, R.drawable.ic_search, R.drawable.ic_photo_camera, R.drawable.ic_notifications};
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             LinearLayout item = vertical();
@@ -455,9 +455,13 @@ public class MainActivity extends Activity {
                 iv = new ImageView(this);
                 iv.setImageDrawable(avatar.getBackground());
                 item.addView(avatar, lp(25, 25));
-            } else {
+            } else if (i < icons.length) {
                 iv = icon(icons[i], selected == i ? BRAND_DARK : MUTED, 24);
                 item.addView(iv, lp(25, 25));
+            } else {
+                TextView profileGlyph = bold("●", 22, selected == i ? BRAND_DARK : MUTED);
+                profileGlyph.setGravity(Gravity.CENTER);
+                item.addView(profileGlyph, lp(25, 25));
             }
             TextView label = text(labels[i], 10, selected == i ? BRAND_DARK : MUTED);
             label.setGravity(Gravity.CENTER);
