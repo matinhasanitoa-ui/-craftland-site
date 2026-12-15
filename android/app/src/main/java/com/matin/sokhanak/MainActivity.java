@@ -340,6 +340,13 @@ public class MainActivity extends Activity {
         });
 
         postField = field("چه چیزی دوست داری بگویی؟", false);
+        postField.setSingleLine(false);
+        postField.setMinLines(3);
+        postField.setMaxLines(6);
+        postField.setGravity(Gravity.RIGHT | Gravity.TOP);
+        postField.setInputType( android.text.InputType.TYPE_CLASS_TEXT |
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE |
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         button("＋ انتشار نوشته", new Runnable() {
             @Override public void run() {
                 final String body = postField.getText().toString().trim();
@@ -364,13 +371,17 @@ public class MainActivity extends Activity {
         button("تازه‌سازی نوشته‌ها", new Runnable() {
             @Override public void run() { loadFeed(); }
         });
-        button("خروج از حساب", new Runnable() {
+        button("خروج امن از حساب", new Runnable() {
             @Override public void run() {
-                getSharedPreferences("sokhanak", MODE_PRIVATE).edit().clear().apply();
-                token = "";
-                username = "";
-                displayName = "";
-                showWelcome();
+                runRequest(new Work() {
+                    @Override public void run() throws Exception {
+                        request("/api/logout", new JSONObject(), true);
+                    }
+                }, new Done() {
+                    @Override public void run() {
+                        clearLocalSession();
+                    }
+                });
             }
         });
 
@@ -381,6 +392,15 @@ public class MainActivity extends Activity {
         content.addView(postsContainer, postsParams);
         loadMyId();
         loadFeed();
+    }
+
+    private void clearLocalSession() {
+        getSharedPreferences("sokhanak", MODE_PRIVATE).edit().clear().apply();
+        token = "";
+        username = "";
+        displayName = "";
+        currentUserId = "";
+        showWelcome();
     }
 
     private void loadMyId() {
@@ -435,7 +455,8 @@ public class MainActivity extends Activity {
             postsContainer.addView(card, cardParams);
 
             TextView author = makeText(post.optString("name", "کاربر") + "   @" +
-                    post.optString("username", "user"), 13, CYAN);
+                    post.optString("username", "user") + "   ·   " +
+                    post.optString("created_at", ""), 12, CYAN);
             card.addView(author);
 
             TextView body = makeText(post.optString("body", ""), 16, Color.WHITE);
@@ -548,7 +569,8 @@ public class MainActivity extends Activity {
                 row.setPadding(8, 12, 8, 12);
                 box.addView(row);
                 if (!uid.equals(currentUserId)) {
-                    TextView follow = makeText("＋ دنبال‌کردن / لغو دنبال‌کردن", 13, CYAN);
+                    TextView follow = makeText(user.optBoolean("following") ?
+                        "دنبال می‌کنی · لغو دنبال‌کردن" : "＋ دنبال‌کردن", 13, CYAN);
                     follow.setPadding(8, 4, 8, 12);
                     box.addView(follow);
                     follow.setOnClickListener(new View.OnClickListener() {
