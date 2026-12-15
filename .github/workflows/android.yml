@@ -1,4 +1,5 @@
 name: Android build
+# Builds the latest Sokhanak Android source into a downloadable debug APK.
 
 on:
   push:
