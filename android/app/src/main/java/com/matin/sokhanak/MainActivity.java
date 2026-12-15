@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
     private String username = "";
     private String displayName = "";
     private LinearLayout root, content, postsContainer;
-    private EditText emailField, passwordField, nameField, userField, postField;
+    private EditText emailField, passwordField, nameField, userField, postField;\n    private boolean savedMode = false;
 
     @Override
     public void onCreate(Bundle state) {
@@ -370,7 +370,7 @@ public class MainActivity extends Activity {
         final LinearLayout target = postsContainer;
         runRequest(new Work() {
             @Override public void run() throws Exception {
-                final JSONObject response = request("/api/feed", null, true);
+                final JSONObject response = request(feedPath, null, true);
                 final JSONArray posts = response.optJSONArray("posts");
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
@@ -415,7 +415,7 @@ public class MainActivity extends Activity {
                     "     دیدگاه‌ها: " + post.optInt("comments"), 12, MUTED);
             card.addView(counts);
 
-            TextView like = makeText("♡  پسندیدن", 14, CYAN);
+            TextView like = makeText(post.optBoolean("liked_by_me") ? "♥  پسندیده‌ای" : "♡  پسندیدن", 14, CYAN);
             like.setPadding(0, 13, 0, 4);
             card.addView(like);
             like.setOnClickListener(new View.OnClickListener() {
@@ -432,7 +432,7 @@ public class MainActivity extends Activity {
                 }
             });
 
-            TextView comment = makeText("نوشتن دیدگاه", 14, CYAN);
+            TextView bookmark = makeText(post.optBoolean("bookmarked_by_me") ? "★  حذف از ذخیره‌ها" : "☆  ذخیره نوشته", 14, CYAN);\n            bookmark.setPadding(0, 9, 0, 2);\n            card.addView(bookmark);\n            bookmark.setOnClickListener(new View.OnClickListener() {\n                @Override public void onClick(View v) {\n                    runRequest(new Work() {\n                        @Override public void run() throws Exception {\n                            JSONObject data = new JSONObject();\n                            data.put("post_id", post.optString("id"));\n                            request("/api/bookmark", data, true);\n                        }\n                    }, new Done() { @Override public void run() { loadFeed(); } });\n                }\n            });\n\n            if (!post.optString("user_id").equals(getCurrentUserId())) {\n                TextView follow = makeText(post.optBoolean("following") ? "دنبال می‌کنی · لغو دنبال‌کردن" : "＋ دنبال‌کردن نویسنده", 13, CYAN);\n                follow.setPadding(0, 9, 0, 2);\n                card.addView(follow);\n                follow.setOnClickListener(new View.OnClickListener() {\n                    @Override public void onClick(View v) {\n                        runRequest(new Work() {\n                            @Override public void run() throws Exception {\n                                JSONObject data = new JSONObject();\n                                data.put("user_id", post.optString("user_id"));\n                                request("/api/follow", data, true);\n                            }\n                        }, new Done() { @Override public void run() { loadFeed(); } });\n                    }\n                });\n            }\n\n            TextView comment = makeText("نوشتن دیدگاه", 14, CYAN);
             comment.setPadding(0, 8, 0, 2);
             card.addView(comment);
             comment.setOnClickListener(new View.OnClickListener() {
@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void commentDialog(final String postId) {
+    private String currentUserId = "";\n\n    private String getCurrentUserId() { return currentUserId; }\n\n    private void editProfile() {\n        runRequest(new Work() {\n            @Override public void run() throws Exception {\n                final JSONObject result = request("/api/me", null, true);\n                final JSONObject user = result.optJSONObject("user");\n                final JSONObject stats = result.optJSONObject("stats");\n                runOnUiThread(new Runnable() {\n                    @Override public void run() {\n                        if (user != null) currentUserId = user.optString("id", "");\n                        final LinearLayout box = new LinearLayout(MainActivity.this);\n                        box.setPadding(18, 8, 18, 4);\n                        box.setOrientation(LinearLayout.VERTICAL);\n                        final EditText name = new EditText(MainActivity.this);\n                        name.setHint("نام نمایشی");\n                        name.setText(displayName);\n                        final EditText bio = new EditText(MainActivity.this);\n                        bio.setHint("درباره من (حداکثر ۱۶۰ نویسه)");\n                        if (user != null) bio.setText(user.optString("bio", ""));\n                        box.addView(name); box.addView(bio);\n                        String statText = stats == null ? "" : "نوشته‌ها: " + stats.optInt("posts") + "   دنبال‌کننده: " + stats.optInt("followers") + "   دنبال‌شونده: " + stats.optInt("following");\n                        new AlertDialog.Builder(MainActivity.this).setTitle("پروفایل من · @" + username).setMessage(statText).setView(box).setNegativeButton("لغو", null).setPositiveButton("ذخیره", new android.content.DialogInterface.OnClickListener() {\n                            @Override public void onClick(android.content.DialogInterface dialog, int which) {\n                                final String newName = name.getText().toString().trim();\n                                final String newBio = bio.getText().toString().trim();\n                                runRequest(new Work() {\n                                    @Override public void run() throws Exception {\n                                        JSONObject data = new JSONObject(); data.put("name", newName); data.put("bio", newBio); request("/api/profile", data, true);\n                                    }\n                                }, new Done() {\n                                    @Override public void run() { displayName = newName; getSharedPreferences("sokhanak", MODE_PRIVATE).edit().putString("name", displayName).apply(); showFeed(savedMode); }\n                                });\n                            }\n                        }).show();\n                    }\n                });\n            }\n        }, new Done() { @Override public void run() { } });\n    }\n\n    private void commentDialog(final String postId) {
         final EditText input = new EditText(this);
         input.setHint("دیدگاهت را بنویس…");
         new AlertDialog.Builder(this)
